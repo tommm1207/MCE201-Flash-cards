@@ -1,0 +1,339 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --surface:#111118;
+  --surface2:#1a1a24;
+  --border:#ffffff0d;
+  --border-hover:#ffffff22;
+  --accent:#6c63ff;
+  --accent2:#a78bfa;
+  --accent-glow:#6c63ff33;
+  --green:#10b981;
+  --red:#f43f5e;
+  --text:#f0f0f8;
+  --text2:#9999bb;
+  --text3:#555577;
+  --mono:'Space Mono',monospace;
+  --sans:'Sora',sans-serif;
+}
+
+.app{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:520px;padding:20px;position:relative;overflow:hidden}
+
+.app::before{
+  content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;
+  background:radial-gradient(circle,#6c63ff18 0%,transparent 70%);
+  pointer-events:none;border-radius:50%;
+}
+.app::after{
+  content:'';position:absolute;bottom:-40px;left:-40px;width:200px;height:200px;
+  background:radial-gradient(circle,#a78bfa11 0%,transparent 70%);
+  pointer-events:none;border-radius:50%;
+}
+
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;position:relative;z-index:1}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.logo-text{font-family:var(--mono);font-size:12px;color:var(--text2);letter-spacing:0.1em}
+
+.lang-row{display:flex;gap:6px}
+.lang-btn{font-family:var(--mono);font-size:10px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:all .2s;letter-spacing:0.05em}
+.lang-btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+
+.chapter-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px;position:relative;z-index:1}
+.ch-btn{font-family:var(--mono);font-size:10px;padding:4px 8px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:all .2s}
+.ch-btn:hover{border-color:var(--border-hover);color:var(--text2)}
+.ch-btn.active{border-color:var(--accent2);color:var(--accent2);background:#a78bfa12}
+
+.progress-wrap{margin-bottom:16px;position:relative;z-index:1}
+.progress-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.progress-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.05em}
+.progress-count{font-family:var(--mono);font-size:11px;color:var(--accent2)}
+.progress-track{height:2px;background:#ffffff08;border-radius:2px}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+.card-wrap{perspective:1000px;margin-bottom:16px;position:relative;z-index:1}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  min-height:230px;
+  cursor:pointer;
+  transition:border-color .3s, transform .15s;
+  position:relative;
+  overflow:hidden;
+  padding:28px 24px 20px;
+}
+.card:hover{border-color:var(--border-hover);transform:translateY(-1px)}
+.card.revealed{border-color:#6c63ff33}
+
+.card-noise{
+  position:absolute;inset:0;opacity:.03;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px;
+}
+
+.card-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.card-chapter{font-family:var(--mono);font-size:10px;color:var(--accent);background:var(--accent-glow);border:1px solid #6c63ff22;padding:3px 8px;border-radius:4px;letter-spacing:0.08em}
+.card-hint{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.05em;animation:pulse 2.5s ease-in-out infinite}
+
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+.card-q{font-size:16px;font-weight:500;line-height:1.55;color:var(--text);text-align:center;padding:0 8px}
+.card-q-vi{font-size:12px;color:var(--text3);text-align:center;margin-top:8px;line-height:1.5;font-style:italic}
+
+.card-divider{height:1px;background:var(--border);margin:20px 0;position:relative}
+.card-divider::after{content:'↓';position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:var(--surface);padding:0 8px;font-size:12px;color:var(--text3);font-family:var(--mono)}
+
+.card-a{font-size:13px;color:var(--text2);line-height:1.75;display:none}
+.card-a-vi{font-size:11px;color:var(--text3);line-height:1.65;display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #ffffff09;font-style:italic}
+.card-a.show,.card-a-vi.show{display:block}
+
+.stats-row{display:flex;gap:8px;margin-bottom:14px;position:relative;z-index:1}
+.stat-card{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;text-align:center}
+.stat-num{font-family:var(--mono);font-size:18px;font-weight:700;line-height:1}
+.stat-num.green{color:var(--green)}
+.stat-num.red{color:var(--red)}
+.stat-num.purple{color:var(--accent2)}
+.stat-label{font-size:10px;color:var(--text3);margin-top:3px;letter-spacing:0.05em}
+
+.nav-row{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
+.nav-btn{font-family:var(--mono);font-size:11px;padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all .2s}
+.nav-btn:hover{border-color:var(--border-hover);color:var(--text)}
+
+.action-btns{display:flex;gap:6px;flex:1;justify-content:center}
+.act-btn{flex:1;max-width:140px;font-family:var(--mono);font-size:11px;padding:9px 0;border-radius:8px;cursor:pointer;transition:all .2s;letter-spacing:0.03em;border:1px solid;font-weight:700}
+.act-know{background:#10b98110;border-color:#10b98140;color:var(--green)}
+.act-know:hover{background:#10b98122;border-color:var(--green)}
+.act-dunno{background:#f43f5e10;border-color:#f43f5e40;color:var(--red)}
+.act-dunno:hover{background:#f43f5e22;border-color:var(--red)}
+
+.card-enter{animation:cardIn .3s cubic-bezier(.4,0,.2,1)}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      <span class="logo-text">FLASHCARD · M&C ENG</span>
+    </div>
+    <div class="lang-row">
+      <button class="lang-btn on" id="btn-en" onclick="toggleLang('en')">EN</button>
+      <button class="lang-btn on" id="btn-vi" onclick="toggleLang('vi')">VI</button>
+    </div>
+  </div>
+
+  <div class="chapter-row">
+    <button class="ch-btn active" onclick="filterCh('all',event)">ALL</button>
+    <button class="ch-btn" onclick="filterCh(1,event)">CH.1</button>
+    <button class="ch-btn" onclick="filterCh(2,event)">CH.2</button>
+    <button class="ch-btn" onclick="filterCh(3,event)">CH.3</button>
+    <button class="ch-btn" onclick="filterCh(4,event)">CH.4</button>
+    <button class="ch-btn" onclick="filterCh(5,event)">CH.5</button>
+    <button class="ch-btn" onclick="filterCh(6,event)">CH.6</button>
+    <button class="ch-btn" onclick="filterCh(8,event)">CH.8</button>
+    <button class="ch-btn" onclick="filterCh(9,event)">CH.9</button>
+    <button class="ch-btn" onclick="filterCh(10,event)">CH.10</button>
+    <button class="ch-btn" onclick="filterCh(11,event)">CH.11</button>
+    <button class="ch-btn" onclick="filterCh(12,event)">CH.12</button>
+    <button class="ch-btn" onclick="filterCh(13,event)">CH.13</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-row">
+      <span class="progress-label">PROGRESS</span>
+      <span class="progress-count" id="prog-count">1 / 50</span>
+    </div>
+    <div class="progress-track"><div class="progress-bar" id="prog-bar" style="width:2%"></div></div>
+  </div>
+
+  <div class="card-wrap">
+    <div class="card" id="card" onclick="flipCard()">
+      <div class="card-noise"></div>
+      <div class="card-meta">
+        <span class="card-chapter" id="card-ch">CH.1</span>
+        <span class="card-hint" id="card-hint">TAP TO REVEAL</span>
+      </div>
+      <p class="card-q" id="q-en"></p>
+      <p class="card-q-vi" id="q-vi"></p>
+      <div class="card-divider" id="divider" style="display:none"></div>
+      <div class="card-a" id="a-en"></div>
+      <div class="card-a-vi" id="a-vi"></div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num green" id="s-know">0</div>
+      <div class="stat-label">KNOW IT</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num red" id="s-dunno">0</div>
+      <div class="stat-label">LEARNING</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num purple" id="s-left">50</div>
+      <div class="stat-label">REMAINING</div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn" onclick="prevCard()">← PREV</button>
+    <div class="action-btns">
+      <button class="act-btn act-know" onclick="markKnow()">✓ KNOW IT</button>
+      <button class="act-btn act-dunno" onclick="markDunno()">✗ LEARNING</button>
+    </div>
+    <button class="nav-btn" onclick="nextCard()">NEXT →</button>
+  </div>
+</div>
+
+<script>
+const ALL=[
+{ch:1,qe:"What are the 3 main functional blocks of a measurement system?",qa:"1. Sensor — directly contacts the physical variable (e.g. thermocouple → mV)\n2. Signal Processor — amplifies, filters, converts the signal\n3. Data Presentation — displays or records the measured value",qv:"3 khối chức năng chính của hệ thống đo lường?",qa2:"1. Cảm biến — tiếp xúc trực tiếp với đại lượng vật lý\n2. Xử lý tín hiệu — khuếch đại, lọc, chuyển đổi\n3. Hiển thị — đồng hồ kim, màn hình số, máy tính"},
+{ch:1,qe:"Define Resolution in a measurement system.",qa:"The smallest change in input that can be reliably detected by the instrument. Determined by the least significant digit or minimum threshold of the sensor.",qv:"Định nghĩa Độ phân giải (Resolution)?",qa2:"Sự thay đổi nhỏ nhất của tín hiệu vào mà thiết bị đo có thể phát hiện."},
+{ch:1,qe:"What is Measurement Error? Write the formula.",qa:"Error = Measured Value − True Value\nCan be positive or negative. Caused by calibration limits, interpolation, or disturbances from the measurement process.",qv:"Sai số đo lường là gì? Công thức?",qa2:"Sai số = Giá trị đo − Giá trị thật. Có thể dương hoặc âm."},
+{ch:1,qe:"What is a dead band?",qa:"A range of input values that produce no change in output. Caused by mechanical friction, activation thresholds, or non-responsive zones in the sensor.",qv:"Dead band là gì?",qa2:"Vùng giá trị đầu vào không tạo ra thay đổi ở đầu ra. Do ma sát, ngưỡng kích hoạt."},
+{ch:1,qe:"How is Accuracy expressed? How does it differ from Precision?",qa:"Accuracy: closeness to true value, expressed as % full-scale deflection (FSD).\nPrecision: repeatability — consistency of repeated measurements regardless of truth.",qv:"Accuracy và Precision khác nhau thế nào?",qa2:"Accuracy: gần với giá trị thật (% FSD).\nPrecision: độ lặp lại của phép đo."},
+{ch:1,qe:"What is a Transducer? How does it differ from a Sensor?",qa:"A transducer converts one physical variable into another (usually electrical). A sensor IS a transducer, but additional transducers may appear elsewhere in the instrumentation chain.",qv:"Transducer khác Sensor ở điểm nào?",qa2:"Transducer chuyển đổi đại lượng vật lý → đại lượng khác. Sensor là một dạng transducer."},
+{ch:2,qe:"How does a Potentiometer work as a displacement sensor?",qa:"A resistive track with a sliding wiper. Displacement moves the wiper → changes resistance ratio → output voltage ∝ position.\nVout = (R_travelled / R_total) × Vsupply",qv:"Chiết áp hoạt động như thế nào?",qa2:"Con trượt di chuyển → thay đổi tỉ lệ điện trở → Vout ∝ vị trí."},
+{ch:2,qe:"Explain the working principle of a Strain Gauge.",qa:"Metal foil/wire changes resistance when deformed:\nΔR/R = GF × ε  (GF = gauge factor, ε = strain)\nTypically wired into a Wheatstone bridge for temperature compensation.",qv:"Nguyên lý Strain Gauge?",qa2:"Kim loại biến dạng → điện trở thay đổi: ΔR/R = GF × ε. Ghép cầu Wheatstone để bù nhiệt."},
+{ch:2,qe:"What is an LVDT? Describe its operating principle.",qa:"Linear Variable Differential Transformer.\nPrimary coil + 2 secondary coils + movable magnetic core.\nCore centred → zero output. Core displaced → voltage difference ∝ displacement.\nRange: ~2 mm to hundreds of mm, non-linearity ±0.25%.",qv:"LVDT là gì? Nguyên lý hoạt động?",qa2:"Biến áp vi sai tuyến tính. Lõi ở giữa → ra = 0. Lõi dịch → hiệu áp ∝ vị trí. Dải đo 2mm–vài trăm mm."},
+{ch:2,qe:"Incremental vs Absolute encoders — what is the key difference?",qa:"Incremental: counts pulses from datum; position lost on power failure.\nAbsolute: unique binary/Gray code per position; retains position after power loss. Resolution = 2ⁿ for n tracks.",qv:"Encoder tương đối vs tuyệt đối?",qa2:"Incremental: đếm xung, mất vị trí khi mất điện.\nAbsolute: mã riêng mỗi vị trí, không mất vị trí. Độ phân giải = 2ⁿ."},
+{ch:2,qe:"How does a Capacitive displacement sensor work?",qa:"C = εA/d — changes in plate spacing d, area A, or dielectric ε alter capacitance.\nPush-pull design: one C increases, other decreases → differential AC bridge.\nNon-linearity & hysteresis: ±0.01% FSD.",qv:"Cảm biến điện dung đo dịch chuyển?",qa2:"C = εA/d. Thay đổi d, A hoặc ε → thay đổi điện dung. Push-pull đo vi sai. Sai số ±0.01% FSD."},
+{ch:3,qe:"For measuring liquid temperature 0–100°C cheaply, which sensor? Why?",qa:"Thermistor.\nReasons: cheap, robust, large resistance change (15.28 kΩ at 0°C → 0.33 kΩ at 100°C).\nProcessing: simple potential divider → pointer meter.",qv:"Đo nhiệt độ 0–100°C giá rẻ dùng gì? Tại sao?",qa2:"Thermistor. Rẻ, bền, thay đổi điện trở lớn. Xử lý: mạch chia áp → đồng hồ kim."},
+{ch:3,qe:"How does a diaphragm pressure sensor with strain gauges work?",qa:"4 gauges on silicon diaphragm: 2 tension + 2 compression → Wheatstone bridge → auto temperature compensation.\nOutput voltage ∝ pressure → ADC → serial → ECU.",qv:"Cảm biến áp suất màng silicon + strain gauge?",qa2:"4 strain gauge tạo cầu Wheatstone → bù nhiệt tự động. Điện áp ra ∝ áp suất → ADC → serial → ECU."},
+{ch:3,qe:"Explain how a Hot-Wire Anemometer measures air flow rate.",qa:"Platinum wire heated to 100–200°C. Air flow cools wire → resistance changes.\nWire = one arm of Wheatstone bridge; out-of-balance voltage ∝ air flow rate.",qv:"Hot-wire anemometer đo lưu lượng khí thế nào?",qa2:"Dây Pt nung nóng. Không khí làm nguội → điện trở thay đổi → điện áp mất cân bằng cầu ∝ lưu lượng."},
+{ch:3,qe:"How does an ON/OFF liquid level monitoring system work?",qa:"Magnetic float rises with level. Level drops → magnet moves away from reed switch → switch opens.\nCircuit resistance: ~37 Ω → 1 kΩ → triggers warning indicator.",qv:"Hệ thống giám sát mức ON/OFF?",qa2:"Phao từ đi xuống → công tắc reed mở → điện trở 37Ω → 1kΩ → đèn cảnh báo."},
+{ch:4,qe:"Key difference between open-loop and closed-loop control?",qa:"Open-loop: output does NOT feed back. Simple, cheap but cannot correct disturbances.\nClosed-loop: output IS fed back. Error = setpoint − measured output drives correction. Accurate, self-correcting.",qv:"Vòng hở vs vòng kín?",qa2:"Vòng hở: không phản hồi, không bù nhiễu.\nVòng kín: output phản hồi, error = setpoint − feedback → tự bù sai lệch."},
+{ch:4,qe:"Write the Error signal formula in a closed-loop system.",qa:"Error = Required (Set) Value − Measured (Feedback) Value\nThe controller drives this error toward zero.",qv:"Công thức tín hiệu lỗi trong vòng kín?",qa2:"Error = Giá trị đặt − Giá trị phản hồi. Bộ điều khiển đưa error về 0."},
+{ch:4,qe:"Name the 5 basic elements of a closed-loop control system.",qa:"1. Comparison element — computes error\n2. Controller — processes error\n3. Correction element / actuator — physical action\n4. Process — system being controlled\n5. Measurement element (sensor) — feeds back output",qv:"5 phần tử cơ bản của hệ vòng kín?",qa2:"1. So sánh  2. Bộ điều khiển  3. Actuator  4. Quá trình  5. Cảm biến phản hồi"},
+{ch:5,qe:"What is On-Off control? What is its main limitation?",qa:"Output is fully ON or fully OFF only. Main limitation: continuous oscillations around setpoint due to system time lags. Dead band added to reduce switching frequency.",qv:"On-Off control? Hạn chế chính?",qa2:"Output chỉ bật hoặc tắt. Hạn chế: dao động quanh setpoint. Dead band giảm tần suất đóng mở."},
+{ch:5,qe:"Write the Proportional control law. What is steady-state offset?",qa:"Output = Kp × Error\nSteady-state offset: permanent error remains because the correction element needs non-zero error to maintain non-zero output. Larger Kp → smaller offset but risk of instability.",qv:"Công thức điều khiển P. Sai lệch tĩnh là gì?",qa2:"Output = Kp × Error. Sai lệch tĩnh: error còn lại ở trạng thái ổn định vì cần error ≠ 0 để duy trì output."},
+{ch:5,qe:"What does Integral (I) action do? What is integral wind-up?",qa:"I accumulates error over time → output grows until error = 0 → eliminates steady-state offset.\nWind-up: actuator saturates but integrator keeps accumulating → large overshoot when error reverses. Fix: anti-windup clamping.",qv:"Tác dụng I? Wind-up là gì?",qa2:"I tích lũy error → triệt tiêu sai lệch tĩnh. Wind-up: actuator bão hòa nhưng I vẫn tích lũy → overshoot lớn."},
+{ch:5,qe:"What does Derivative (D) action do? What is its drawback?",qa:"D responds to rate of change of error (de/dt) → anticipates trend → reduces overshoot, improves speed.\nDrawback: amplifies high-frequency noise.",qv:"Tác dụng D? Nhược điểm?",qa2:"D phản ứng tốc độ thay đổi error → giảm overshoot, nhanh hơn. Nhược: khuếch đại nhiễu tần số cao."},
+{ch:5,qe:"Write the full PID control law in time domain.",qa:"u(t) = Kp·e + Ki·∫e dt + Kd·de/dt\nOr: u(t) = Kp[e + (1/Ti)∫e dt + Td·de/dt]\nTi = integral time, Td = derivative time",qv:"Công thức PID đầy đủ (miền thời gian)?",qa2:"u(t) = Kp·e + Ki·∫e·dt + Kd·de/dt\nHay: u(t) = Kp[e + (1/Ti)∫e·dt + Td·de/dt]"},
+{ch:5,qe:"What is Proportional Band (PB)?",qa:"PB = 100 / Kp  (%)\nInput range percentage over which output goes 0→100%. Small PB → high gain → responsive but oscillatory. Large PB → small gain → stable but larger offset.",qv:"Proportional Band (PB) là gì?",qa2:"PB = 100/Kp (%). % dải đo để output thay đổi 0→100%. PB nhỏ → Kp lớn → phản ứng mạnh nhưng dễ dao động."},
+{ch:6,qe:"3 main types of actuators — compare their characteristics.",qa:"1. Pneumatic: cheap, high flow, air compressible → needs reservoir\n2. Hydraulic: higher force, expensive, oil-leak risk\n3. Electric (motor): most common, easy to control",qv:"3 loại actuator chính? So sánh.",qa2:"1. Khí nén: rẻ, lưu lượng lớn, nhưng khí nén được\n2. Thủy lực: lực lớn hơn, đắt, rủi ro rò dầu\n3. Điện: phổ biến nhất, dễ điều khiển"},
+{ch:6,qe:"What is a Current-to-Pressure (I/P) converter?",qa:"Converts controller current (4–20 mA) → pneumatic pressure (20–100 kPa) to drive pneumatic valves.\nMechanism: current → magnetic force → flapper-nozzle gap → pressure output.",qv:"Bộ chuyển đổi I/P là gì?",qa2:"Chuyển dòng 4–20mA → áp suất khí nén 20–100kPa. Cơ chế flapper-nozzle."},
+{ch:6,qe:"Single-acting vs double-acting cylinders?",qa:"Single-acting: pressure one side only; spring return. Active in one direction.\nDouble-acting: pressure on either side; active in both directions. More precise.",qv:"Xi lanh đơn chiều vs kép chiều?",qa2:"Đơn chiều: áp suất một phía, lò xo hồi. Kép chiều: áp suất cả hai phía, chủ động hai hướng."},
+{ch:6,qe:"3 types of control valves in fluid systems?",qa:"1. Directional control valves: ON/OFF, direct flow path\n2. Pressure control valves: maintain/limit pressure\n3. Flow control valves: continuously adjust flow rate",qv:"3 loại van điều khiển trong hệ thống lưu chất?",qa2:"1. Van định hướng: ON/OFF\n2. Van áp suất: duy trì/giới hạn áp\n3. Van lưu lượng: điều chỉnh liên tục"},
+{ch:8,qe:"Distinguish Static response vs Dynamic response.",qa:"Static: final steady-state value only (ignores time). Example: amplifier gain 10 → 1V in = 10V out.\nDynamic: how output evolves over time — transients, oscillations, settling. Described by differential equations.",qv:"Đáp ứng tĩnh vs đáp ứng động?",qa2:"Tĩnh: chỉ giá trị cuối cùng.\nĐộng: quá trình thay đổi theo thời gian, dao động, quá độ. Mô tả bằng phương trình vi phân."},
+{ch:8,qe:"Overall gain of systems in series?",qa:"G_total = G₁ × G₂ × ... × Gₙ\nGains multiply in series.",qv:"Gain tổng của hệ nối tiếp?",qa2:"G_tổng = G₁ × G₂ × ... × Gₙ. Gain nhân với nhau."},
+{ch:8,qe:"Gain formula for a negative feedback system.",qa:"System gain = G / (1 + G·H)\nG = forward-path gain, H = feedback-path gain\nNegative feedback reduces overall gain but improves stability.",qv:"Công thức gain hệ phản hồi âm?",qa2:"G_tổng = G / (1 + G·H). Phản hồi âm giảm gain nhưng tăng ổn định."},
+{ch:8,qe:"Gain formula for a positive feedback system. When does it become unstable?",qa:"System gain = G / (1 − G·H)\nWhen G·H → 1, gain → ∞ → unstable. Rarely used in control.",qv:"Công thức gain hệ phản hồi dương?",qa2:"G_tổng = G / (1 − G·H). Khi GH → 1, gain → vô cực → mất ổn định."},
+{ch:9,qe:"What is a Transfer Function?",qa:"G(s) = Y(s) / X(s)\n= Laplace transform of output / Laplace transform of input\nDefined with zero initial conditions. Converts differential equations into algebra.",qv:"Hàm truyền (Transfer Function) là gì?",qa2:"G(s) = Y(s)/X(s). Biến đổi Laplace chuyển phương trình vi phân → đại số. s = d/dt."},
+{ch:9,qe:"Transfer function of a first-order system?",qa:"G(s) = K / (τs + 1)\nK = static gain, τ = time constant\nSimple exponential response, no oscillation.",qv:"Hàm truyền hệ bậc 1?",qa2:"G(s) = K/(τs + 1). K: gain tĩnh, τ: hằng số thời gian. Đáp ứng mũ, không dao động."},
+{ch:9,qe:"Block diagram algebra: series, parallel, negative feedback?",qa:"Series: G = G₁ · G₂\nParallel: G = G₁ + G₂\nNegative feedback: G = G_fwd / (1 + G_fwd · H)",qv:"Đại số sơ đồ khối: nối tiếp, song song, phản hồi âm?",qa2:"Nối tiếp: G₁·G₂\nSong song: G₁+G₂\nPhản hồi âm: G_fwd/(1+G_fwd·H)"},
+{ch:10,qe:"Laplace transforms of Step, Ramp, and Impulse inputs?",qa:"Step (magnitude A): A/s\nRamp (rate A): A/s²\nImpulse (magnitude A): A\nThen Y(s) = G(s) · X(s) → inverse Laplace → y(t).",qv:"Biến đổi Laplace của input bước, dốc, xung?",qa2:"Step: A/s\nRamp: A/s²\nImpulse: A\nY(s) = G(s)·X(s) → Laplace ngược → y(t)."},
+{ch:10,qe:"Significance of time constant τ in a first-order step response?",qa:"t = τ → 63.2% of final value\nt = 2τ → 86.5%\nt = 5τ → >99% (settled)\nSmaller τ = faster response.",qv:"Ý nghĩa hằng số thời gian τ?",qa2:"t = τ: 63.2% giá trị cuối\nt = 2τ: 86.5%\nt = 5τ: >99%, coi như ổn định. τ nhỏ → hệ nhanh hơn."},
+{ch:10,qe:"4 response modes of a second-order system based on ζ?",qa:"ζ > 1: Overdamped — slow, no oscillation\nζ = 1: Critically damped — fastest without overshoot\n0 < ζ < 1: Underdamped — oscillates, has overshoot\nζ = 0: Undamped — oscillates indefinitely",qv:"4 chế độ đáp ứng hệ bậc 2 theo ζ?",qa2:"ζ > 1: Overdamped — chậm, không dao động\nζ = 1: Critically damped — nhanh nhất không vượt\n0 < ζ < 1: Underdamped — dao động tắt dần\nζ = 0: Undamped — dao động mãi"},
+{ch:10,qe:"What causes steady-state error and how is it eliminated?",qa:"Cause: type-0 system with P control needs non-zero error to maintain output.\nElimination: add Integral (I) action → type-1 system has zero steady-state error for step input.",qv:"Nguyên nhân và cách triệt tiêu sai lệch tĩnh?",qa2:"Hệ type-0 + bộ P → còn sai lệch tĩnh. Thêm I → type-1 → triệt tiêu sai lệch với input bước."},
+{ch:10,qe:"Stability condition for a control system?",qa:"ALL poles of the closed-loop transfer function must have negative real parts (left-half s-plane).\nAny pole with positive real part → output grows unbounded → unstable.",qv:"Điều kiện ổn định của hệ điều khiển?",qa2:"Tất cả cực (poles) vòng kín phải có phần thực âm (nửa trái mặt phẳng s). Cực phần thực dương → mất ổn định."},
+{ch:11,qe:"What is Frequency Response?",qa:"How amplitude and phase of output change as sinusoidal input frequency varies.\nLinear system: sinusoidal input → sinusoidal output at same frequency, different amplitude and phase.\nComputed by substituting s = jω into G(s).",qv:"Đáp ứng tần số là gì?",qa2:"Biên độ và pha output thay đổi như thế nào theo tần số input sin. Tính bằng cách thay s = jω vào G(s)."},
+{ch:11,qe:"What are Bode plots?",qa:"Two graphs vs log(ω):\n1. Amplitude: 20·log|G(jω)| in dB\n2. Phase: ∠G(jω) in degrees\nLog scale shows wide frequency range.",qv:"Bode plot là gì?",qa2:"2 đồ thị theo log(ω):\n1. Biên độ: 20·log|G(jω)| [dB]\n2. Pha: ∠G(jω) [độ]"},
+{ch:11,qe:"Define Gain Margin (GM) from a Bode plot.",qa:"Amount of gain (dB) that can be added before instability.\nMeasured at phase crossover frequency ω_pc where phase = −180°.\nGM > 0 dB → stable.",qv:"Định nghĩa Gain Margin từ Bode plot.",qa2:"Lượng gain (dB) có thể tăng trước khi mất ổn định. Đo tại tần số pha = −180°. GM > 0 dB → ổn định."},
+{ch:11,qe:"Define Phase Margin (PM) from a Bode plot.",qa:"Additional phase lag before instability.\nPM = 180° + ∠G(jω_gc)\nMeasured at gain crossover frequency where |G| = 1 (0 dB).\nTypically need PM ≥ 30–45°.",qv:"Định nghĩa Phase Margin từ Bode plot.",qa2:"PM = 180° + ∠G(jω_gc). Đo tại |G| = 1. Cần PM ≥ 30–45° để đủ ổn định."},
+{ch:12,qe:"What is a Nyquist diagram?",qa:"A polar plot of G(jω) on the complex plane as ω varies 0 → ∞.\nHorizontal axis = Re[G(jω)], vertical = Im[G(jω)].",qv:"Giản đồ Nyquist là gì?",qa2:"Đồ thị cực của G(jω) trên mặt phẳng phức khi ω từ 0 đến ∞."},
+{ch:12,qe:"State the Nyquist stability criterion.",qa:"Examine the critical point (−1, j0):\n• Does NOT encircle (−1,0) → STABLE\n• PASSES THROUGH (−1,0) → MARGINALLY stable\n• ENCIRCLES (−1,0) → UNSTABLE",qv:"Tiêu chí ổn định Nyquist.",qa2:"Điểm tới hạn (−1, j0):\n• Không bao quanh → Ổn định\n• Đi qua → Biên giới\n• Bao quanh → Mất ổn định"},
+{ch:12,qe:"How are GM and PM read from a Nyquist plot?",qa:"GM = 1/|G(jω_pc)| — reciprocal of magnitude where plot crosses the negative real axis.\nPM = angle between negative real axis and line from origin to point where plot crosses unit circle (|G|=1).",qv:"Đọc GM và PM từ Nyquist?",qa2:"GM = 1/|G| tại điểm cắt trục thực âm.\nPM = góc giữa trục thực âm và đường từ gốc đến điểm |G|=1."},
+{ch:13,qe:"Compare P, PI, PID — steady-state error, speed, overshoot.",qa:"P: has offset, moderate overshoot, moderate speed\nPI: no offset (I), more overshoot, slower\nPID: no offset, least overshoot (D), fastest — but D sensitive to noise",qv:"So sánh P, PI, PID.",qa2:"P: có sai lệch tĩnh, overshoot vừa\nPI: không sai lệch, overshoot nhiều hơn, chậm\nPID: không sai lệch, ít overshoot nhất, nhanh nhất"},
+{ch:13,qe:"What is Cascade Control and its main advantage?",qa:"Two nested loops: inner (slave) is fast, outer (master) is slow.\nOuter controller output = setpoint for inner controller.\nAdvantage: inner-loop disturbances corrected before propagating to outer loop.",qv:"Cascade control? Ưu điểm chính?",qa2:"2 vòng lồng nhau: vòng trong (slave) nhanh, vòng ngoài (master) chậm. Nhiễu vòng trong được triệt tiêu trước khi lan ra ngoài."},
+{ch:13,qe:"What is Feedforward Control? How does it differ from feedback?",qa:"Measures disturbance before it affects output → calculates compensating action in advance. Faster than feedback (doesn't wait for error).\nTypically combined: feedforward for speed + feedback for accuracy.",qv:"Feedforward control? Khác feedback thế nào?",qa2:"Đo trước nhiễu và bù trước → nhanh hơn feedback (không đợi có error). Thường kết hợp cả hai."},
+{ch:13,qe:"What is Dead Time? What effect does it have?",qa:"Delay between change in controller output and start of process response.\nCaused by sensor lag or transport (fluid in pipes, material on conveyors).\nEffect: reduces Phase Margin → risk of instability. Fix: lower Kp or Smith Predictor.",qv:"Dead time? Ảnh hưởng?",qa2:"Trễ giữa thay đổi output bộ điều khiển và phản hồi của quá trình. Giảm Phase Margin → dễ mất ổn định."},
+{ch:13,qe:"What transform is used for digital control? How does it relate to Laplace?",qa:"Z-transform — discrete-time equivalent of Laplace.\nVariable z represents a one-sample-period time shift.\nG(z) replaces G(s). Digital PID implemented as difference equations.",qv:"Biến đổi dùng cho điều khiển số? Liên hệ với Laplace?",qa2:"Biến đổi Z — tương đương rời rạc của Laplace. G(z) thay thế G(s). PID số dùng phương trình sai phân."},
+];
+
+let cards=[],idx=0,flipped=false,known=new Set(),dunno=new Set(),showEN=true,showVI=true;
+
+function toggleLang(l){
+  if(l==='en'){showEN=!showEN;document.getElementById('btn-en').classList.toggle('on',showEN);}
+  else{showVI=!showVI;document.getElementById('btn-vi').classList.toggle('on',showVI);}
+  if(!showEN&&!showVI){showEN=true;document.getElementById('btn-en').classList.add('on');}
+  render();
+}
+
+function filterCh(ch,e){
+  document.querySelectorAll('.ch-btn').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  cards=ch==='all'?[...ALL]:ALL.filter(c=>c.ch===ch);
+  shuffle(cards);idx=0;known.clear();dunno.clear();render();
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+
+function render(){
+  flipped=false;
+  const c=cards[idx];
+  const card=document.getElementById('card');
+  card.classList.remove('revealed');
+  card.classList.add('card-enter');
+  setTimeout(()=>card.classList.remove('card-enter'),350);
+
+  document.getElementById('q-en').textContent=c.qe;
+  document.getElementById('q-en').style.display=showEN?'block':'none';
+  document.getElementById('q-vi').textContent=c.qv;
+  document.getElementById('q-vi').style.display=showVI&&showEN?'block':'none';
+  if(!showEN&&showVI){
+    document.getElementById('q-en').style.display='none';
+    document.getElementById('q-vi').style.display='block';
+    document.getElementById('q-vi').style.fontSize='16px';
+    document.getElementById('q-vi').style.fontStyle='normal';
+    document.getElementById('q-vi').style.color='var(--text)';
+  } else {
+    document.getElementById('q-vi').style.fontSize='12px';
+    document.getElementById('q-vi').style.fontStyle='italic';
+    document.getElementById('q-vi').style.color='var(--text3)';
+  }
+
+  document.getElementById('a-en').innerHTML=c.qa.replace(/\n/g,'<br>');
+  document.getElementById('a-vi').innerHTML=c.qa2.replace(/\n/g,'<br>');
+  document.getElementById('a-en').className='card-a';
+  document.getElementById('a-vi').className='card-a-vi';
+  document.getElementById('divider').style.display='none';
+  document.getElementById('card-hint').textContent='TAP TO REVEAL';
+  document.getElementById('card-ch').textContent='CH.'+c.ch;
+
+  const pct=Math.round(((idx+1)/cards.length)*100);
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-count').textContent=(idx+1)+' / '+cards.length;
+  updateStats();
+}
+
+function flipCard(){
+  flipped=!flipped;
+  const card=document.getElementById('card');
+  if(flipped){
+    card.classList.add('revealed');
+    document.getElementById('q-en').style.display='none';
+    document.getElementById('q-vi').style.display='none';
+    document.getElementById('divider').style.display='block';
+    document.getElementById('a-en').className=showEN?'card-a show':'card-a';
+    document.getElementById('a-vi').className=showVI?'card-a-vi show':'card-a-vi';
+    document.getElementById('card-hint').textContent='TAP TO HIDE';
+  } else {
+    card.classList.remove('revealed');
+    document.getElementById('q-en').style.display=showEN?'block':'none';
+    document.getElementById('q-vi').style.display=(showVI&&showEN)?'block':(!showEN&&showVI?'block':'none');
+    document.getElementById('divider').style.display='none';
+    document.getElementById('a-en').className='card-a';
+    document.getElementById('a-vi').className='card-a-vi';
+    document.getElementById('card-hint').textContent='TAP TO REVEAL';
+  }
+}
+
+function nextCard(){idx=(idx+1)%cards.length;render();}
+function prevCard(){idx=(idx-1+cards.length)%cards.length;render();}
+function markKnow(){known.add(idx);dunno.delete(idx);updateStats();nextCard();}
+function markDunno(){dunno.add(idx);known.delete(idx);updateStats();nextCard();}
+function updateStats(){
+  document.getElementById('s-know').textContent=known.size;
+  document.getElementById('s-dunno').textContent=dunno.size;
+  document.getElementById('s-left').textContent=cards.length-known.size-dunno.size;
+}
+
+cards=[...ALL];shuffle(cards);render();
+</script>
